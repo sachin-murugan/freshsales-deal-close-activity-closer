@@ -1,0 +1,45 @@
+{
+  "domain": {
+    "display_name": "Freshsales domain",
+    "description": "Your bundle domain without https://, for example acme.myfreshworks.com",
+    "type": "text",
+    "required": true
+  },
+  "api_key": {
+    "display_name": "API key",
+    "description": "An admin's API key (Profile settings > API Settings). Admin access lets the app close activities owned by every rep.",
+    "type": "text",
+    "secure": true,
+    "required": true
+  },
+  "close_on": {
+    "display_name": "Close activities when a deal is",
+    "description": "Which closed outcome triggers the clean-up.",
+    "type": "dropdown",
+    "options": [
+      "Won or Lost",
+      "Won",
+      "Lost"
+    ],
+    "default_value": "Won or Lost",
+    "required": true
+  },
+  "appointments_mode": {
+    "display_name": "Upcoming meetings",
+    "description": "Freshsales has no 'completed' flag on appointments; a meeting counts as done once its end time has passed. Ending it at the deal's close time moves its times, and attendees may get an updated invite.",
+    "type": "dropdown",
+    "options": [
+      "End them at the deal close time",
+      "Leave them as scheduled"
+    ],
+    "default_value": "End them at the deal close time",
+    "required": true
+  },
+  "add_note": {
+    "display_name": "Add a summary note to the deal",
+    "description": "Records the exact close date-time and what was closed, since Freshsales stamps task completion with the time the app ran.",
+    "type": "checkbox",
+    "default_value": true,
+    "required": false
+  }
+}

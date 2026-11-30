@@ -1,0 +1,28 @@
+{
+  "platform-version": "3.0",
+  "modules": {
+    "common": {
+      "requests": {
+        "getDeal": {},
+        "updateTask": {},
+        "updateAppointment": {},
+        "updateSalesActivity": {},
+        "addNote": {}
+      }
+    },
+    "deal": {
+      "events": {
+        "onDealUpdate": {
+          "handler": "onDealUpdateHandler"
+        }
+      }
+    }
+  },
+  "engines": {
+    "node": "24.22.2",
+    "fdk": "10.1.10"
+  },
+  "scripts": {
+    "fdk-unit-test": "vitest run --coverage"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "getDeal": {
+    "schema": {
+      "method": "GET",
+      "host": "<%= iparam.domain %>",
+      "path": "/crm/sales/api/deals/<%= context.deal_id %>",
+      "headers": {
+        "Authorization": "Token token=<%= iparam.api_key %>",
+        "Content-Type": "application/json"
+      },
+      "query": {
+        "include": "tasks,appointments,sales_activities,deal_stage"
+      }
+    }
+  },
+  "updateTask": {
+    "schema": {
+      "method": "PUT",
+      "host": "<%= iparam.domain %>",
+      "path": "/crm/sales/api/tasks/<%= context.id %>",
+      "headers": {
+        "Authorization": "Token token=<%= iparam.api_key %>",
+        "Content-Type": "application/json"
+      }
+    }
+  },
+  "updateAppointment": {
+    "schema": {
+      "method": "PUT",
+      "host": "<%= iparam.domain %>",
+      "path": "/crm/sales/api/appointments/<%= context.id %>",
+      "headers": {
+        "Authorization": "Token token=<%= iparam.api_key %>",
+        "Content-Type": "application/json"
+      }
+    }
+  },
+  "updateSalesActivity": {
+    "schema": {
+      "method": "PUT",
+      "host": "<%= iparam.domain %>",
+      "path": "/crm/sales/api/sales_activities/<%= context.id %>",
+      "headers": {
+        "Authorization": "Token token=<%= iparam.api_key %>",
+        "Content-Type": "application/json"
+      }
+    }
+  },
+  "addNote": {
+    "schema": {
+      "method": "POST",
+      "host": "<%= iparam.domain %>",
+      "path": "/crm/sales/api/notes",
+      "headers": {
+        "Authorization": "Token token=<%= iparam.api_key %>",
+        "Content-Type": "application/json"
+      }
+    }
+  }
+}
