@@ -17,6 +17,14 @@ Auto-closed: 3 tasks, 1 meeting, 2 sales activities.
 
 Anything that failed (for example a 403 on another rep's task) is listed in the same note, so nothing fails silently.
 
+## Install
+
+1. Download `deal-close-activity-closer.zip` from the repo root (or from the [v1.0.0 release](https://github.com/sachin-murugan/freshsales-deal-close-activity-closer/releases/tag/v1.0.0)).
+2. In the Freshworks developer portal, upload it as a Custom app for Freshsales.
+3. Install it in your Freshsales account. Enter your bundle domain and an admin's API key, then pick the settings below.
+
+The zip passes `fdk validate` (FDK 10.1.10, Node 24) with 0 platform and 0 lint errors. Its unit-test coverage is above the 80% marketplace gate.
+
 ## When it runs
 
 `onDealUpdate`, only when the update changed `deal_stage_id` and the new stage's forecast type is Won or Lost (as chosen in the settings). The close time is the deal's `stage_updated_time` (the date-time Freshsales recorded the stage change). `closed_date` is only a date, so it is not used for the time. Moving a deal back to an open stage does nothing; closing it again only touches what is open at that point.
