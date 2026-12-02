@@ -1,0 +1,226 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2433;--mute:#5b6476;--line:#e3e6ec;--accent:#2f6fde;--ok:#1f9d55;--okbg:#e5f6ec;--warn:#b7791f;--warnbg:#fdf3e1;--bad:#c53030;--won:#1f9d55;}
+*{box-sizing:border-box}
+body{margin:0;background:#ccc;font-family:Inter,DejaVu Sans,sans-serif;color:var(--ink)}
+.frame{width:1280px;height:720px;background:var(--bg);position:relative;overflow:hidden;margin-bottom:20px;padding:48px 64px}
+.top{display:flex;align-items:center;gap:18px}
+.step{width:56px;height:56px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:26px;display:flex;align-items:center;justify-content:center;flex:none}
+h1{font-size:38px;margin:0;font-weight:700;letter-spacing:-.5px}
+.cap{font-size:21px;color:var(--mute);margin:14px 0 0 74px;max-width:1050px;line-height:1.4}
+.stage{position:absolute;left:64px;right:64px;top:200px;bottom:70px;display:flex;gap:28px;align-items:stretch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 10px rgba(20,30,60,.06);padding:24px 28px}
+.win{flex:1;display:flex;flex-direction:column;padding:0;overflow:hidden}
+.bar{height:38px;background:#eef0f4;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 14px;gap:7px;font-size:14px;color:var(--mute)}
+.dot{width:11px;height:11px;border-radius:50%;background:#d5d9e1}
+.url{margin-left:14px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:3px 12px;flex:1}
+.body{padding:24px 30px;flex:1}
+.lbl{font-size:15px;color:var(--mute);margin:14px 0 6px;font-weight:600}
+.input{border:1px solid #cfd5df;border-radius:8px;padding:10px 14px;font-size:18px;background:#fff}
+.btn{display:inline-block;background:var(--accent);color:#fff;border-radius:8px;padding:11px 22px;font-size:18px;font-weight:600}
+.hl{outline:4px solid #f5b400;outline-offset:4px;border-radius:8px}
+.mask{font-family:DejaVu Sans Mono,monospace;letter-spacing:2px;color:#8a93a3}
+.foot{position:absolute;bottom:22px;left:64px;right:64px;font-size:15px;color:#8a93a3;display:flex;justify-content:space-between}
+.row{display:flex;align-items:center;gap:14px;padding:12px 4px;border-bottom:1px solid var(--line);font-size:19px}
+.row:last-child{border-bottom:0}
+.chip{font-size:14px;font-weight:600;border-radius:999px;padding:4px 12px;flex:none}
+.open{background:#eef0f4;color:var(--mute)}
+.done{background:var(--okbg);color:var(--ok)}
+.warnc{background:var(--warnbg);color:var(--warn)}
+.box{width:22px;height:22px;border:2px solid #b7bfcc;border-radius:5px;flex:none;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff}
+.box.on{background:var(--ok);border-color:var(--ok)}
+.ts{margin-left:auto;font-size:15px;color:var(--mute)}
+.arrow{align-self:center;font-size:54px;color:var(--accent);flex:none}
+.title{font-size:20px;font-weight:700;margin-bottom:8px}
+.pipe{display:flex;gap:6px;margin:10px 0 22px}
+.pipe div{flex:1;text-align:center;padding:10px 0;font-size:15px;font-weight:600;background:#eef0f4;color:var(--mute);clip-path:polygon(0 0,92% 0,100% 50%,92% 100%,0 100%,8% 50%)}
+.pipe .cur{background:var(--won);color:#fff}
+.note{background:#fffbea;border:1px solid #f1e2a6;border-radius:10px;padding:14px 18px;font-size:17px;line-height:1.5;font-family:DejaVu Sans Mono,monospace}
+.big{font-size:23px;line-height:1.5}
+ul.k{margin:0;padding-left:22px;font-size:20px;line-height:1.7}
+</style></head><body>
+
+<!-- 0 Title -->
+<section class="frame" id="f0">
+  <div style="font-size:18px;color:var(--accent);font-weight:700;letter-spacing:1px">FRESHSALES CUSTOM APP · HOW-TO</div>
+  <h1 style="font-size:52px;margin-top:10px">Auto-close deal activities</h1>
+  <div class="cap" style="margin-left:0;font-size:24px">Mark a deal Won or Lost, and every open task, meeting and sales activity on it is marked completed at the moment the deal closed.</div>
+  <div class="stage" style="top:280px">
+    <div class="card" style="flex:1">
+      <div class="title">Before: deal still open</div>
+      <div class="row"><div class="box"></div>Send proposal <span class="chip open ts">Task · open</span></div>
+      <div class="row"><div class="box"></div>Demo call <span class="chip open ts">Meeting · open</span></div>
+      <div class="row"><div class="box"></div>Cafe visit <span class="chip open ts">Sales activity · open</span></div>
+    </div>
+    <div class="arrow">→<div style="font-size:16px;color:var(--won);font-weight:700;text-align:center">WON</div></div>
+    <div class="card" style="flex:1">
+      <div class="title">After: closed at 14:05</div>
+      <div class="row"><div class="box on">✓</div>Send proposal <span class="chip done ts">Completed 14:05</span></div>
+      <div class="row"><div class="box on">✓</div>Demo call <span class="chip done ts">Completed 14:05</span></div>
+      <div class="row"><div class="box on">✓</div>Cafe visit <span class="chip done ts">Completed 14:05</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>7 steps · about 5 minutes</span><span>github.com/sachin-murugan/freshsales-deal-close-activity-closer</span></div>
+</section>
+
+<!-- 1 Download -->
+<section class="frame" id="f1">
+  <div class="top"><div class="step">1</div><h1>Download the app zip from GitHub</h1></div>
+  <div class="cap">Open the repo's latest release and download <b>deal-close-activity-closer.zip</b>. Don't unzip it: the portal takes the zip as it is.</div>
+  <div class="stage">
+    <div class="card win">
+      <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">github.com/sachin-murugan/freshsales-deal-close-activity-closer/releases/latest</span></div>
+      <div class="body">
+        <div style="font-size:28px;font-weight:700">v1.2.0 <span class="chip done" style="font-size:15px;vertical-align:middle">Latest</span></div>
+        <div style="color:var(--mute);font-size:17px;margin:6px 0 22px">Decide Won/Lost from the deal's current stage; complete meetings and every sales activity type</div>
+        <div class="lbl">Assets</div>
+        <div class="row hl" style="padding:14px 16px;border:1px solid var(--line);border-radius:8px">📦 <b>deal-close-activity-closer.zip</b><span class="ts">13 KB · Download ↓</span></div>
+        <div class="row" style="padding:14px 16px;color:var(--mute)">Source code (zip)</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Step 1 of 7</span><span>Also available at the repo root</span></div>
+</section>
+
+<!-- 2 Upload -->
+<section class="frame" id="f2">
+  <div class="top"><div class="step">2</div><h1>Upload it as a custom app</h1></div>
+  <div class="cap">In the Freshworks developer portal, create a new custom app for Freshsales and upload the zip. Updating? Upload it as a new version of the same app.</div>
+  <div class="stage">
+    <div class="card win">
+      <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">Freshworks developer portal › Custom apps › New app</span></div>
+      <div class="body" style="display:grid;grid-template-columns:1fr 1fr;gap:10px 40px">
+        <div><div class="lbl">Product</div><div class="input">Freshsales</div></div>
+        <div><div class="lbl">App type</div><div class="input">Custom app (only your account)</div></div>
+        <div><div class="lbl">App name</div><div class="input">Auto-close deal activities</div></div>
+        <div><div class="lbl">Account to publish to</div><div class="input">yourcompany <span class="mask">(your account)</span></div></div>
+        <div style="grid-column:1/3"><div class="lbl">App package</div>
+          <div class="input hl" style="border-style:dashed;text-align:center;padding:22px;font-size:20px">📦 deal-close-activity-closer.zip &nbsp;✓ uploaded</div></div>
+        <div style="grid-column:1/3;text-align:right;margin-top:8px"><span class="btn">Submit</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Step 2 of 7</span><span>Pick the right account: a custom app is only visible to the account it's published to</span></div>
+</section>
+
+<!-- 3 Install -->
+<section class="frame" id="f3">
+  <div class="top"><div class="step">3</div><h1>Install it and fill in the settings</h1></div>
+  <div class="cap">In Freshsales go to Admin settings › Marketplace apps › Custom apps, click Install, and enter your domain and an <b>admin's</b> API key.</div>
+  <div class="stage">
+    <div class="card win" style="flex:1.3">
+      <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">Freshsales › Admin settings › Marketplace apps › Install</span></div>
+      <div class="body">
+        <div class="lbl">Freshsales domain</div><div class="input">yourcompany.myfreshworks.com</div>
+        <div class="lbl">API key</div><div class="input hl"><span class="mask">••••••••••••••••••••••</span></div>
+        <div class="lbl">Close activities when a deal is</div><div class="input">Won or Lost ▾</div>
+        <div class="lbl">Add a summary note to the deal</div><div class="input" style="display:flex;gap:10px;align-items:center"><div class="box on">✓</div>On</div>
+      </div>
+    </div>
+    <div class="card" style="flex:.8">
+      <div class="title">Where's the API key?</div>
+      <div class="big" style="font-size:19px">Profile (top right) › <b>Profile settings</b> › <b>API settings</b>. Copy the key and paste it here.</div>
+      <div class="title" style="margin-top:22px">Why admin?</div>
+      <div style="font-size:19px;line-height:1.5">An admin's key can complete activities owned by every rep. Any other key gets "access denied" on other reps' records.</div>
+      <div class="chip warnc" style="display:inline-block;margin-top:18px">Never share or commit this key</div>
+    </div>
+  </div>
+  <div class="foot"><span>Step 3 of 7</span><span>Key is stored as a secure setting; the app never shows it</span></div>
+</section>
+
+<!-- 4 Activity types -->
+<section class="frame" id="f4">
+  <div class="top"><div class="step">4</div><h1>Turn on "completed" for each activity type</h1></div>
+  <div class="cap">Admin settings › Sales activities. For every type you use (default or custom, like Cafe Visit), enable <b>Mark as completed</b> and <b>Completed date</b>.</div>
+  <div class="stage">
+    <div class="card win" style="flex:1.2">
+      <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">Freshsales › Admin settings › Sales activities › Cafe Visit › Fields</span></div>
+      <div class="body">
+        <div class="row"><div class="box on">✓</div>Title</div>
+        <div class="row"><div class="box on">✓</div>Start date / End date</div>
+        <div class="row hl"><div class="box on">✓</div><b>Mark as completed</b></div>
+        <div class="row hl"><div class="box on">✓</div><b>Completed date</b></div>
+        <div class="row"><div class="box on">✓</div>Outcome</div>
+      </div>
+    </div>
+    <div class="card" style="flex:.8">
+      <div class="title">What happens if you skip it</div>
+      <div class="row" style="font-size:17px"><span class="chip warnc">No "Mark as completed"</span></div>
+      <div style="font-size:17px;line-height:1.5;margin:4px 0 14px">Freshsales ignores the update. The app lists the activity as "Could not complete" in the deal note.</div>
+      <div class="row" style="font-size:17px"><span class="chip warnc">No "Completed date"</span></div>
+      <div style="font-size:17px;line-height:1.5">It completes, but is stamped with the time the app ran, not the close time.</div>
+    </div>
+  </div>
+  <div class="foot"><span>Step 4 of 7</span><span>Tasks and meetings need nothing here</span></div>
+</section>
+
+<!-- 5 Close deal -->
+<section class="frame" id="f5">
+  <div class="top"><div class="step">5</div><h1>Mark a deal Won (or Lost)</h1></div>
+  <div class="cap">Close a deal the way you normally do. Leave the date blank to use the exact moment you clicked, or pick a date to use that day instead.</div>
+  <div class="stage">
+    <div class="card" style="flex:1.2">
+      <div class="title" style="font-size:24px">Acme Corp – annual plan</div>
+      <div style="color:var(--mute);font-size:17px">Amount 12,000 · Owner: Sales rep</div>
+      <div class="pipe"><div>New</div><div>Qualified</div><div>Demo</div><div>Negotiation</div><div class="cur hl">Won</div></div>
+      <div class="row"><div class="box"></div>Send proposal<span class="chip open ts">Task</span></div>
+      <div class="row"><div class="box"></div>Demo call<span class="chip open ts">Meeting</span></div>
+      <div class="row"><div class="box"></div>Cafe visit<span class="chip open ts">Sales activity</span></div>
+    </div>
+    <div class="card" style="flex:.8;align-self:center">
+      <div class="title">Mark as Won</div>
+      <div class="lbl">Closed date (optional)</div>
+      <div class="input" style="color:#9aa2b1">dd/mm/yyyy</div>
+      <div style="font-size:16px;color:var(--mute);margin:10px 0 18px;line-height:1.45">Blank → close time = when you click.<br>A date → that day, at the time you click.</div>
+      <span class="btn">Save</span>
+    </div>
+  </div>
+  <div class="foot"><span>Step 5 of 7</span><span>Moving a deal back to an open stage does nothing</span></div>
+</section>
+
+<!-- 6 Result -->
+<section class="frame" id="f6">
+  <div class="top"><div class="step">6</div><h1>Check the result on the deal</h1></div>
+  <div class="cap">Within a few seconds everything open on the deal is completed, stamped with the close time, and a summary note is added.</div>
+  <div class="stage">
+    <div class="card" style="flex:1">
+      <div class="title">Activities</div>
+      <div class="row"><div class="box on">✓</div>Send proposal<span class="chip done ts">Task · 2 Dec, 14:05</span></div>
+      <div class="row"><div class="box on">✓</div>Demo call<span class="chip done ts">Meeting · 2 Dec, 14:05</span></div>
+      <div class="row"><div class="box on">✓</div>Cafe visit<span class="chip done ts">Sales activity · 2 Dec, 14:05</span></div>
+      <div class="row" style="color:var(--mute)"><div class="box on">✓</div>Intro email (done last week)<span class="chip open ts">left as it was</span></div>
+    </div>
+    <div class="card" style="flex:1">
+      <div class="title">Notes</div>
+      <div class="note">Deal closed as Won on 2026-12-02 08:35 UTC.<br>Marked completed: 1 task, 1 meeting, 1 sales activity.</div>
+      <div style="font-size:16px;color:var(--mute);margin-top:14px;line-height:1.5">The note's time is in UTC (14:05 IST = 08:35 UTC).</div>
+    </div>
+  </div>
+  <div class="foot"><span>Step 6 of 7</span><span>Already-completed items are never touched</span></div>
+</section>
+
+<!-- 7 Troubleshoot -->
+<section class="frame" id="f7">
+  <div class="top"><div class="step">7</div><h1>If something stays open</h1></div>
+  <div class="cap">The note tells you what Freshsales refused, and the developer portal's app logs say why a deal was skipped.</div>
+  <div class="stage">
+    <div class="card" style="flex:1">
+      <div class="title">Note says "Could not complete"</div>
+      <div class="note" style="font-size:15px">Could not complete 1 item: sales_activity 4020… (check that this sales activity type has "Mark as completed" enabled).</div>
+      <div style="font-size:18px;margin-top:14px;line-height:1.5">→ Do step 4 for that type, then close the deal again (reopen + Won). Only open items are touched.</div>
+    </div>
+    <div class="card" style="flex:1">
+      <div class="title">No note at all</div>
+      <ul class="k" style="font-size:18px">
+        <li>Is the newest zip installed? (step 2)</li>
+        <li>Setting "Close activities when a deal is" matches Won/Lost?</li>
+        <li>Deal had nothing open: no note is added.</li>
+        <li>Developer portal › your app › Logs: look for <span style="font-family:DejaVu Sans Mono,monospace;font-size:15px">deal-close-activity-closer</span> and the "skipped" reason.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Step 7 of 7</span><span>Deals created directly as Won are not handled</span></div>
+</section>
+
+</body></html>

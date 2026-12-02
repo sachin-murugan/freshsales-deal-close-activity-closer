@@ -1,5 +1,9 @@
 # Auto-close deal activities for Freshsales
 
+![How-to walkthrough](docs/how-to/how-to.gif)
+
+**New here?** Follow the [step-by-step visual guide](docs/how-to/README.md) ([video](docs/how-to/how-to.mp4)).
+
 A serverless Freshsales (Freshworks CRM) custom app. When a deal moves to a **Won** or **Lost** stage, it marks everything still open on that deal as completed, at the date-time the deal was closed:
 
 | Record | What the app does |
