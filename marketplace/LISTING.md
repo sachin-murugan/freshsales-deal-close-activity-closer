@@ -30,7 +30,7 @@ Install it from Marketplace Apps, enter your domain and an admin API key, and cl
 **Support URL:** https://github.com/sachin-murugan/freshsales-deal-close-activity-closer/issues
 **Privacy policy:** https://github.com/sachin-murugan/freshsales-deal-close-activity-closer/blob/main/PRIVACY.md
 **Terms of service:** https://github.com/sachin-murugan/freshsales-deal-close-activity-closer/blob/main/TERMS.md
-**Video:** {{YOUTUBE_URL}}
+**Video:** https://youtu.be/dgxOSY-Zofc
 
 ## Privacy and security questionnaire
 | Question | Answer |
