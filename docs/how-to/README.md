@@ -8,6 +8,12 @@ A one-minute walkthrough: get the app from GitHub, install it in Freshsales, and
 
 Screens after step 1 are illustrations with sample data (a made-up "Acme Corp" deal and `yourcompany.myfreshworks.com`). No real account, domain or API key is shown.
 
+## Live install video
+
+[![Live install walkthrough: upload the zip and install the app in Freshsales](live-install-walkthrough-poster.jpg)](live-install-walkthrough.mp4)
+
+**[Watch the live install walkthrough (MP4, 97 s)](live-install-walkthrough.mp4)**: real Freshsales screens, done the way a person would: open the CRM by its URL, Admin Settings, Marketplace Apps, upload the zip in the Developer Portal, install it, copy the domain from the address bar and the API key from Personal settings › API. Account names, domain, emails and the API key are masked.
+
 ---
 
 ## Step 1: Download the app zip from GitHub
