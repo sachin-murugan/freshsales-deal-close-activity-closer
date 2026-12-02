@@ -1,6 +1,6 @@
 # Privacy policy: Deal Activity Closer
 
-_Last updated: 2 December 2026. Publisher: {{PUBLISHER}}. Contact: {{SUPPORT_EMAIL}}._
+_Last updated: 2 December 2026. Publisher: Sachin Murugan. Contact: sachin.a.murugan@gmail.com._
 
 Deal Activity Closer ("the app") is a Freshworks Marketplace app for Freshsales. When a deal is marked Won or Lost, it marks that deal's open tasks, meetings and sales activities as completed and can add a note to the deal.
 
@@ -26,4 +26,4 @@ Uninstall the app from Admin Settings > Marketplace Apps. The installation setti
 All requests use HTTPS through the Freshworks request method. The API key is only inserted by the platform into request headers and is never logged.
 
 ## Changes and contact
-Changes to this policy are published at this address. Questions: {{SUPPORT_EMAIL}}.
+Changes to this policy are published at this address. Questions: sachin.a.murugan@gmail.com.

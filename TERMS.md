@@ -1,6 +1,6 @@
 # Terms of service: Deal Activity Closer
 
-_Last updated: 2 December 2026. Publisher: {{PUBLISHER}}. Contact: {{SUPPORT_EMAIL}}._
+_Last updated: 2 December 2026. Publisher: Sachin Murugan. Contact: sachin.a.murugan@gmail.com._
 
 1. **The app.** Deal Activity Closer is a free Freshworks Marketplace app for Freshsales. When a deal is marked Won or Lost, it marks the deal's open tasks, meetings and sales activities as completed and can add a note to the deal.
 2. **Free of charge.** The app is free. There is no paid plan or in-app purchase.
@@ -10,4 +10,4 @@ _Last updated: 2 December 2026. Publisher: {{PUBLISHER}}. Contact: {{SUPPORT_EMA
 6. **Limitation of liability.** To the extent permitted by law, the publisher is not liable for indirect, incidental or consequential damages, or for loss of data or profits, arising from use of the app.
 7. **Freshworks.** Your use of Freshsales remains subject to your agreement with Freshworks. This app is not made or endorsed by Freshworks.
 8. **Changes.** These terms may be updated; the current version is published at this address. Continued use after an update means you accept it.
-9. **Contact.** {{SUPPORT_EMAIL}}
+9. **Contact.** sachin.a.murugan@gmail.com

@@ -1,11 +1,11 @@
 # Marketplace listing draft (Freshworks App, Free)
 
-**Name:** {{APP_NAME}}  (2 to 3 words, no "Freshsales"/"Freshworks")
+**Name:** Deal Activity Closer  (2 to 3 words, no "Freshsales"/"Freshworks")
 
 **Short description (≤100 chars):** Completes a deal's open tasks, meetings and sales activities when it is marked Won or Lost.
 
 **Overview:**
-Closing a deal should close the work around it. {{APP_NAME}} watches your deals and, the moment a deal is marked Won or Lost, marks all of its open tasks, meetings and sales activities as completed, stamped with the deal's close date-time.
+Closing a deal should close the work around it. Deal Activity Closer watches your deals and, the moment a deal is marked Won or Lost, marks all of its open tasks, meetings and sales activities as completed, stamped with the deal's close date-time.
 
 - Completes open tasks, meetings and every sales activity type, including custom types such as "Site Visit".
 - Uses the exact moment the deal was closed; if you pick a closed date in the Won/Lost popup, that date is used.
@@ -26,7 +26,7 @@ Install it from Marketplace Apps, enter your domain and an admin API key, and cl
 4. For custom sales activity types, turn on "Mark as completed" and "Completed date" in the activity type's fields so the app can complete them.
 5. Mark a deal Won or Lost. Its open activities are completed within a few seconds and a note is added to the deal.
 
-**Support email:** {{SUPPORT_EMAIL}}  · **Alternate email:** {{ALT_EMAIL}}
+**Support email:** sachin.a.murugan@gmail.com  · **Alternate email:** sachin.a.murugan@gmail.com
 **Support URL:** https://github.com/sachin-murugan/freshsales-deal-close-activity-closer/issues
 **Privacy policy:** https://github.com/sachin-murugan/freshsales-deal-close-activity-closer/blob/main/PRIVACY.md
 **Terms of service:** https://github.com/sachin-murugan/freshsales-deal-close-activity-closer/blob/main/TERMS.md
