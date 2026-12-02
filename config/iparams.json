@@ -24,20 +24,9 @@
     "default_value": "Won or Lost",
     "required": true
   },
-  "appointments_mode": {
-    "display_name": "Upcoming meetings",
-    "description": "Freshsales has no 'completed' flag on appointments; a meeting counts as done once its end time has passed. Ending it at the deal's close time moves its times, and attendees may get an updated invite.",
-    "type": "dropdown",
-    "options": [
-      "End them at the deal close time",
-      "Leave them as scheduled"
-    ],
-    "default_value": "End them at the deal close time",
-    "required": true
-  },
   "add_note": {
     "display_name": "Add a summary note to the deal",
-    "description": "Records the exact close date-time and what was closed, since Freshsales stamps task completion with the time the app ran.",
+    "description": "Records the close date-time and what was marked completed, plus anything Freshsales would not complete.",
     "type": "checkbox",
     "default_value": true,
     "required": false

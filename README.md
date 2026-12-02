@@ -1,21 +1,24 @@
 # Auto-close deal activities for Freshsales
 
-A serverless Freshsales (Freshworks CRM) custom app. When a deal moves to a **Won** or **Lost** stage, it closes everything still open on that deal, using the date-time the deal was closed:
+A serverless Freshsales (Freshworks CRM) custom app. When a deal moves to a **Won** or **Lost** stage, it marks everything still open on that deal as completed, at the date-time the deal was closed:
 
-| Record | What the app does | Close time used |
-|---|---|---|
-| **Tasks** (status Open) | Marks them done (`status: 1`). | Freshsales stamps completion with the time of the API call (seconds after the deal closes). The API has no field to backdate it, so the deal note below records the exact close time. |
-| **Appointments / meetings** still ending after the close time | Moves the end time to the close time (start too, keeping the meeting's length, if it had not started yet). Freshsales has no "completed" flag on appointments; a meeting counts as done once its end time has passed. | Exact close time. |
-| **Sales activities** with *Mark as completed* unticked | Ticks it and sets *Completed date* to the close time. If the account has no *Completed date* field, it is ticked without one. | Exact close time. |
+| Record | What the app does |
+|---|---|
+| **Tasks** not completed | `status: 1`, `completed_date` = close time. |
+| **Meetings** (appointments) not completed, past or upcoming | `status: 1`, `completed_date` = close time. Start and end times are left as they are. |
+| **Sales activities** of every type with *Mark as completed* unticked (or missing) | `status: true`, `completed_date` = close time. |
+
+If an account rejects `completed_date` (HTTP 400), the record is completed without it. After the updates the app reads the deal again and only counts records that Freshsales really completed. Freshsales can accept an update and still leave a sales activity open (seen when a sales activity type does not have *Mark as completed* enabled); those are listed as not completed.
+
+In Freshsales, the default activity types (Task, Meeting, Phone, Email, Chat, SMS, Reminder) are not stored as sales activities: tasks and meetings are their own records, which the app completes as above.
 
 It then adds one note to the deal, for example:
 
 ```
 Deal closed as Won on 2026-11-30 10:00 UTC.
-Auto-closed: 3 tasks, 1 meeting, 2 sales activities.
+Marked completed: 3 tasks, 1 meeting, 2 sales activities.
+Could not complete 1 item: sales_activity 402057341205 (Freshsales ignored the completed flag; check that this sales activity type has "Mark as completed" enabled).
 ```
-
-Anything that failed (for example a 403 on another rep's task) is listed in the same note, so nothing fails silently.
 
 ## Install
 
@@ -27,7 +30,9 @@ The zip passes `fdk validate` (FDK 10.1.10, Node 24) with 0 platform and 0 lint 
 
 ## When it runs
 
-`onDealUpdate`, only when the update changed `deal_stage_id` and the new stage's forecast type is Won or Lost (as chosen in the settings). The close time is the deal's `stage_updated_time` (the date-time Freshsales recorded the stage change). `closed_date` is only a date, so it is not used for the time. Moving a deal back to an open stage does nothing; closing it again only touches what is open at that point.
+`onDealUpdate`, only when the update changed `deal_stage_id` and the new stage's forecast type is Won or Lost (as chosen in the settings). Moving a deal back to an open stage does nothing; closing it again only touches what is open at that point.
+
+**Close time.** The deal's `stage_updated_time`: the moment it was marked Won or Lost. When you mark a deal Won without picking a date in the popup, Freshsales sets `closed_date` (a date only) to that day, so the close time is exactly when you marked it. If you pick a different date in the popup, the app uses that date at the time of day the deal was marked (UTC). A `closed_date` within ±14 hours of the stage change counts as the same day, so time zones never shift the close time by a day.
 
 ## Installation settings
 
@@ -36,7 +41,6 @@ The zip passes `fdk validate` (FDK 10.1.10, Node 24) with 0 platform and 0 lint 
 | Freshsales domain | e.g. `acme.myfreshworks.com` |
 | API key | An admin's key, so the app can update activities owned by every rep. Secure iparam. |
 | Close activities when a deal is | Won or Lost (default), Won, or Lost. |
-| Upcoming meetings | *End them at the deal close time* (default) or *Leave them as scheduled*. Ending a meeting changes its times, and attendees may get an updated invite. |
 | Add a summary note to the deal | On by default. |
 
 ## Freshsales API usage
@@ -44,12 +48,12 @@ The zip passes `fdk validate` (FDK 10.1.10, Node 24) with 0 platform and 0 lint 
 | Template | Endpoint |
 |---|---|
 | `getDeal` | `GET /crm/sales/api/deals/:id?include=tasks,appointments,sales_activities,deal_stage` |
-| `updateTask` | `PUT /crm/sales/api/tasks/:id` `{ task: { status: 1 } }` |
-| `updateAppointment` | `PUT /crm/sales/api/appointments/:id` `{ appointment: { from_date, end_date } }` |
+| `updateTask` | `PUT /crm/sales/api/tasks/:id` `{ task: { status: 1, completed_date } }` |
+| `updateAppointment` | `PUT /crm/sales/api/appointments/:id` `{ appointment: { status: 1, completed_date } }` |
 | `updateSalesActivity` | `PUT /crm/sales/api/sales_activities/:id` `{ sales_activity: { status: true, completed_date } }` |
 | `addNote` | `POST /crm/sales/api/notes` |
 
-`/api/tasks` and `/api/appointments` only list the API key owner's own records, so the app reads the deal's activities through the deal itself. One closed deal costs 1 read, 1 write per open item, and 1 note. Updates run 4 at a time to stay inside the 20-second serverless limit.
+`/api/tasks` and `/api/appointments` only list the API key owner's own records, so the app reads the deal's activities through the deal itself. One closed deal costs 2 reads (before and after), 1 write per open item (2 if `completed_date` is rejected), and 1 note. Updates run 4 at a time to stay inside the 20-second serverless limit.
 
 ## Develop
 
@@ -73,6 +77,5 @@ tests/closer.test.js
 
 ## Known limits
 
-* Task completion time cannot be backdated through the API (see the table).
 * Deals created directly in a Won or Lost stage (`onDealCreate`) are not handled.
 * If the deal's `include` returns only part of a very long activity list, the rest stays open. Not yet verified on a live account with hundreds of activities.

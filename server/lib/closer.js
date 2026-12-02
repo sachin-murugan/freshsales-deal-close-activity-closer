@@ -1,12 +1,20 @@
 'use strict';
 /*
- * Closes a deal's open sales activities when the deal moves to a Won or Lost stage.
- * No Freshworks globals here: the caller passes an `api(templateName, options)` function,
- * so the same code runs under fdk and in the unit tests.
+ * Marks a deal's open tasks, meetings and sales activities as completed when the deal moves to a
+ * Won or Lost stage. No Freshworks globals here: the caller passes an `api(templateName, options)`
+ * function, so the same code runs under fdk and in the unit tests.
  */
 
 const CONCURRENCY = 4;
-const MINUTE_MS = 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+const IGNORED = 'Freshsales ignored the completed flag; check that this sales activity type has "Mark as completed" enabled';
+
+/** How each record type is read from GET /deals/:id, checked and completed. */
+const KINDS = [
+  { kind: 'task', list: 'tasks', template: 'updateTask', key: 'task', done: 1, isDone: r => Number(r.status) === 1 },
+  { kind: 'appointment', list: 'appointments', template: 'updateAppointment', key: 'appointment', done: 1, isDone: r => Number(r.status) === 1 },
+  { kind: 'sales_activity', list: 'sales_activities', template: 'updateSalesActivity', key: 'sales_activity', done: true, isDone: r => r.status === true || r.status === 'true' }
+];
 
 function fieldValue(field) {
   if (field && typeof field === 'object' && 'value' in field) return field.value;
@@ -47,52 +55,36 @@ function wantsOutcome(setting, outcome) {
   return true;
 }
 
-/**
- * The moment the deal was closed. stage_updated_time is the date-time Freshsales recorded the
- * stage change; closed_date is only a date, so it is the last resort. Falls back to the event time.
- */
-function closeTimeOf(payload) {
-  const deal = (payload.data && payload.data.deal) || {};
-  const stamp = fieldValue(deal.stage_updated_time) || fieldValue(deal.updated_at);
-  const parsed = stamp ? new Date(stamp) : null;
-  if (parsed && !isNaN(parsed.getTime())) return parsed;
-  if (payload.timestamp) return new Date(Number(payload.timestamp) * 1000);
-  return new Date();
-}
-
-function isOpenTask(task) {
-  return Number(task.status) === 0;
-}
-
-/** Appointments have no completed flag: one is still open while its end time is after the close time. */
-function isOpenAppointment(appt, closeTime) {
-  const end = new Date(appt.end_date || appt.from_date);
-  return !isNaN(end.getTime()) && end.getTime() > closeTime.getTime();
-}
-
-/** Only sales activities that carry the "Mark as completed" field and have it unticked. */
-function isOpenSalesActivity(activity) {
-  return activity.status === false || activity.status === 'false';
-}
-
 function toDateOnly(date) {
   return date.toISOString().slice(0, 10);
 }
 
-/** New times for an appointment so that it ends at the close time and keeps its length where it can. */
-function appointmentTimes(appt, closeTime) {
-  if (appt.is_allday) {
-    const day = toDateOnly(closeTime);
-    const from = appt.from_date && String(appt.from_date).slice(0, 10) < day ? String(appt.from_date).slice(0, 10) : day;
-    return { from_date: from, end_date: day };
-  }
-  const from = new Date(appt.from_date);
-  const end = new Date(appt.end_date);
-  if (from.getTime() < closeTime.getTime()) {
-    return { from_date: from.toISOString(), end_date: closeTime.toISOString() };
-  }
-  const length = Math.max(end.getTime() - from.getTime(), MINUTE_MS);
-  return { from_date: new Date(closeTime.getTime() - length).toISOString(), end_date: closeTime.toISOString() };
+function validDate(value) {
+  const parsed = value ? new Date(value) : null;
+  return parsed && !isNaN(parsed.getTime()) ? parsed : null;
+}
+
+/** The moment the stage changed: from the deal, then the event payload, then the event time. */
+function stageTimeOf(deal, payload) {
+  const fromEvent = (payload.data && payload.data.deal) || {};
+  const stamp = validDate(fieldValue(deal.stage_updated_time)) ||
+    validDate(fieldValue(fromEvent.stage_updated_time)) || validDate(fieldValue(fromEvent.updated_at));
+  if (stamp) return stamp;
+  return payload.timestamp ? new Date(Number(payload.timestamp) * 1000) : new Date();
+}
+
+/**
+ * The close time. stage_updated_time is when the deal was marked Won/Lost; Freshsales fills
+ * closed_date (a date only) with that day unless the user picked another date in the popup.
+ * A closed_date within ±14h of the stage change is the same day in some time zone, so the stage
+ * time is kept; any other closed_date is used at the stage change's UTC time of day.
+ */
+function closeTimeOf(deal, payload) {
+  const stageTime = stageTimeOf(deal || {}, payload);
+  const closed = String(fieldValue((deal || {}).closed_date) || '').slice(0, 10);
+  const sameDay = [-14, 0, 14].map(h => toDateOnly(new Date(stageTime.getTime() + h * HOUR_MS)));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(closed) || sameDay.includes(closed)) return stageTime;
+  return validDate(closed + 'T' + stageTime.toISOString().slice(11)) || stageTime;
 }
 
 async function runLimited(items, worker) {
@@ -114,36 +106,34 @@ function errorText(err) {
   return status ? 'HTTP ' + status : String((err && err.message) || err);
 }
 
-async function attempt(kind, id, fn) {
+/** Marks one record completed at the close time; retries without the date if the account rejects it. */
+async function closeRecord(api, spec, record, closeTime) {
+  const send = (fields) => api(spec.template, { context: { id: record.id }, body: { [spec.key]: fields } });
+  const result = { kind: spec.kind, id: record.id, ok: true, note: '' };
   try {
-    const note = await fn();
-    return { kind, id, ok: true, note: typeof note === 'string' ? note : '' };
+    await send({ status: spec.done, completed_date: closeTime.toISOString() });
   } catch (err) {
-    return { kind, id, ok: false, note: errorText(err) };
-  }
-}
-
-function closeTask(api, task) {
-  return attempt('task', task.id, () => api('updateTask', { context: { id: task.id }, body: { task: { status: 1 } } }));
-}
-
-function closeAppointment(api, appt, closeTime) {
-  return attempt('appointment', appt.id, () =>
-    api('updateAppointment', { context: { id: appt.id }, body: { appointment: appointmentTimes(appt, closeTime) } }));
-}
-
-function closeSalesActivity(api, activity, closeTime) {
-  return attempt('sales_activity', activity.id, async () => {
-    const id = activity.id;
+    if (!err || err.status !== 400) return Object.assign(result, { ok: false, note: errorText(err) });
     try {
-      await api('updateSalesActivity', { context: { id }, body: { sales_activity: { status: true, completed_date: closeTime.toISOString() } } });
-      return '';
-    } catch (err) {
-      if (!err || err.status !== 400) throw err;
-      // Accounts without the "Completed date" field reject it; complete the activity without the stamp.
-      await api('updateSalesActivity', { context: { id }, body: { sales_activity: { status: true } } });
-      return 'completed without a completed date';
+      await send({ status: spec.done });
+      result.note = 'completed without a completed date';
+    } catch (retryErr) {
+      return Object.assign(result, { ok: false, note: errorText(retryErr) });
     }
+  }
+  return result;
+}
+
+/** Re-reads the deal and flags any record Freshsales accepted but did not actually complete. */
+async function verify(api, dealId, results) {
+  if (!results.some(r => r.ok)) return;
+  // A failed re-read keeps the update results as they are.
+  const body = await api('getDeal', { context: { deal_id: dealId } }).catch(() => ({}));
+  KINDS.forEach(spec => {
+    (body[spec.list] || []).filter(r => !spec.isDone(r)).forEach(r => {
+      const hit = results.find(x => x.ok && x.kind === spec.kind && String(x.id) === String(r.id));
+      if (hit) Object.assign(hit, { ok: false, note: spec.kind === 'sales_activity' ? IGNORED : 'Freshsales ignored the completed flag' });
+    });
   });
 }
 
@@ -154,12 +144,47 @@ function plural(n, word) {
 function summaryNote(outcome, closeTime, results) {
   const done = (kind) => results.filter(r => r.kind === kind && r.ok).length;
   const failed = results.filter(r => !r.ok);
+  const activities = done('sales_activity');
   const lines = [
     'Deal closed as ' + (outcome === 'won' ? 'Won' : 'Lost') + ' on ' + closeTime.toISOString().replace('T', ' ').slice(0, 16) + ' UTC.',
-    'Auto-closed: ' + [plural(done('task'), 'task'), plural(done('appointment'), 'meeting'), done('sales_activity') + (done('sales_activity') === 1 ? ' sales activity' : ' sales activities')].join(', ') + '.'
+    'Marked completed: ' + [plural(done('task'), 'task'), plural(done('appointment'), 'meeting'), activities + (activities === 1 ? ' sales activity' : ' sales activities')].join(', ') + '.'
   ];
-  if (failed.length) lines.push('Could not close ' + plural(failed.length, 'item') + ': ' + failed.map(f => f.kind + ' ' + f.id + ' (' + f.note + ')').join('; ') + '.');
+  if (failed.length) lines.push('Could not complete ' + plural(failed.length, 'item') + ': ' + failed.map(f => f.kind + ' ' + f.id + ' (' + f.note + ')').join('; ') + '.');
   return lines.join('\n');
+}
+
+function hasPayloadStage(payload) {
+  return Boolean(payload.data.associations && payload.data.associations.deal_stage);
+}
+
+function dealIdOf(payload) {
+  return payload.data && payload.data.deal && payload.data.deal.id;
+}
+
+/** Reads the deal and returns { body, outcome }, or { skipped } when the deal is not a selected closed outcome. */
+async function closedDeal(payload, api, dealId) {
+  const closeOn = (payload.iparams || {}).close_on;
+  let outcome = outcomeFromPayload(payload);
+  const known = outcome !== null || hasPayloadStage(payload);
+  if (known && !wantsOutcome(closeOn, outcome)) return { skipped: 'stage is not a selected closed outcome' };
+  const body = await api('getDeal', { context: { deal_id: dealId } });
+  if (!known) outcome = outcomeFromDealResponse(body);
+  if (!wantsOutcome(closeOn, outcome)) return { skipped: 'stage is not a selected closed outcome' };
+  return { body, outcome };
+}
+
+async function addSummaryNote(api, dealId, outcome, closeTime, results) {
+  try {
+    await api('addNote', { body: { note: { description: summaryNote(outcome, closeTime, results), targetable_type: 'Deal', targetable_id: dealId } } });
+    return { kind: 'note', id: dealId, ok: true };
+  } catch (err) {
+    return { kind: 'note', id: dealId, ok: false, note: errorText(err) };
+  }
+}
+
+function wantsNote(iparams) {
+  const value = (iparams || {}).add_note;
+  return value !== false && value !== 'false';
 }
 
 /**
@@ -168,48 +193,30 @@ function summaryNote(outcome, closeTime, results) {
  * @param {function} api    async (templateName, { context, body }) => parsed JSON response
  */
 async function handleDealUpdate(payload, api) {
-  const iparams = payload.iparams || {};
-  const dealId = payload.data && payload.data.deal && payload.data.deal.id;
+  const dealId = dealIdOf(payload);
   if (!dealId || !stageChanged(payload)) return { skipped: 'no stage change' };
+  const found = await closedDeal(payload, api, dealId);
+  if (found.skipped) return found;
 
-  let outcome = outcomeFromPayload(payload);
-  const known = outcome !== null || Boolean(payload.data.associations && payload.data.associations.deal_stage);
-  if (known && !wantsOutcome(iparams.close_on, outcome)) return { skipped: 'stage is not a selected closed outcome' };
-
-  const body = await api('getDeal', { context: { deal_id: dealId } });
-  if (!known) outcome = outcomeFromDealResponse(body);
-  if (!wantsOutcome(iparams.close_on, outcome)) return { skipped: 'stage is not a selected closed outcome' };
-
-  const closeTime = closeTimeOf(payload);
-  const endMeetings = String(iparams.appointments_mode || '').toLowerCase().indexOf('leave') !== 0;
+  const { body, outcome } = found;
+  const closeTime = closeTimeOf(body.deal, payload);
   const jobs = [];
-  (body.tasks || []).filter(isOpenTask).forEach(t => jobs.push(() => closeTask(api, t)));
-  if (endMeetings) {
-    (body.appointments || []).filter(a => isOpenAppointment(a, closeTime)).forEach(a => jobs.push(() => closeAppointment(api, a, closeTime)));
-  }
-  (body.sales_activities || []).filter(isOpenSalesActivity).forEach(s => jobs.push(() => closeSalesActivity(api, s, closeTime)));
-
+  KINDS.forEach(spec => (body[spec.list] || []).filter(r => !spec.isDone(r)).forEach(r => jobs.push(() => closeRecord(api, spec, r, closeTime))));
   const results = await runLimited(jobs, job => job());
-  const addNote = iparams.add_note !== false && iparams.add_note !== 'false';
+  await verify(api, dealId, results);
+
   const summary = { dealId, outcome, closeTime: closeTime.toISOString(), results };
-  if (addNote && results.length) {
-    const note = await attempt('note', dealId, () =>
-      api('addNote', { body: { note: { description: summaryNote(outcome, closeTime, results), targetable_type: 'Deal', targetable_id: dealId } } }));
-    summary.note = note;
-  }
+  if (wantsNote(payload.iparams) && results.length) summary.note = await addSummaryNote(api, dealId, outcome, closeTime, results);
   return summary;
 }
 
 Object.assign(exports, {
   handleDealUpdate,
-  appointmentTimes,
   closeTimeOf,
   outcomeOf,
   outcomeFromDealResponse,
   stageChanged,
   summaryNote,
   wantsOutcome,
-  isOpenAppointment,
-  isOpenSalesActivity,
-  isOpenTask
+  KINDS
 });

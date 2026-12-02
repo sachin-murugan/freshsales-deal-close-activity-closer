@@ -7,3 +7,4 @@ log/
 server/test_data/
 dist/*
 !dist/deal-close-activity-closer.zip
+investigation/
