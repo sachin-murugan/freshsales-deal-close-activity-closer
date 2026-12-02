@@ -20,3 +20,6 @@ exports = {
     }
   }
 };
+
+// The FDK sandbox reads `exports` and has no `module`; under Node (unit tests) expose the same handlers.
+if (typeof module !== 'undefined') module.exports = exports;
