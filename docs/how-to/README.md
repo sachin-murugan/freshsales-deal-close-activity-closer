@@ -12,7 +12,7 @@ Screens after step 1 are illustrations with sample data (a made-up "Acme Corp" d
 
 [![Live install walkthrough: upload the zip and install the app in Freshsales](live-install-walkthrough-poster.jpg)](live-install-walkthrough.mp4)
 
-**[Watch the live install walkthrough (MP4, 78 s)](live-install-walkthrough.mp4)**: recorded on a real Freshsales account, from uploading the zip in the Developer Portal to the Install button. Account names, domain and API key are masked.
+**[Watch the live install walkthrough (MP4, 97 s)](live-install-walkthrough.mp4)**: real Freshsales screens, done the way a person would: open the CRM by its URL, Admin Settings, Marketplace Apps, upload the zip in the Developer Portal, install it, copy the domain from the address bar and the API key from Personal settings › API. Account names, domain, emails and the API key are masked.
 
 ---
 
