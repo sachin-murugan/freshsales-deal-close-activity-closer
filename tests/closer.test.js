@@ -1,6 +1,5 @@
 const fs = require('fs');
 const path = require('path');
-const vm = require('vm');
 const closer = require('../server/lib/closer');
 
 const CLOSE = '2026-11-30T10:00:00Z';
@@ -291,18 +290,16 @@ describe('helpers', () => {
 });
 
 describe('server.js', () => {
+  const SERVER = path.join(__dirname, '../server/server.js');
+  afterEach(() => { delete globalThis.$request; vi.restoreAllMocks(); });
+
   function loadServer(invokeTemplate) {
     const logs = [];
-    const sandbox = {
-      exports: {},
-      require: (p) => (p === './lib/closer' ? closer : require(p)),
-      $request: { invokeTemplate },
-      console: { info: (...a) => logs.push(['info', a.join(' ')]), error: (...a) => logs.push(['error', a.join(' ')]) },
-      JSON
-    };
-    const code = fs.readFileSync(path.join(__dirname, '../server/server.js'), 'utf8');
-    vm.runInNewContext(code + '\n;__exports = exports;', sandbox);
-    return { handlers: sandbox.__exports, logs };
+    globalThis.$request = { invokeTemplate };
+    vi.spyOn(console, 'info').mockImplementation((...a) => logs.push(['info', a.join(' ')]));
+    vi.spyOn(console, 'error').mockImplementation((...a) => logs.push(['error', a.join(' ')]));
+    delete require.cache[require.resolve(SERVER)];
+    return { handlers: require(SERVER), logs };
   }
 
   it('sends JSON bodies through request templates and logs a summary', async () => {

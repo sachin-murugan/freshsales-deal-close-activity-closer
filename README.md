@@ -85,3 +85,7 @@ tests/closer.test.js
 
 * Deals created directly in a Won or Lost stage (`onDealCreate`) are not handled.
 * If the deal's `include` returns only part of a very long activity list, the rest stays open. Not yet verified on a live account with hundreds of activities.
+
+## Privacy and terms
+
+[Privacy policy](PRIVACY.md) · [Terms of service](TERMS.md) · Support: sachin.a.murugan@gmail.com or [open an issue](https://github.com/sachin-murugan/freshsales-deal-close-activity-closer/issues).
