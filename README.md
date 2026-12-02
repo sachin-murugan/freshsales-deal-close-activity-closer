@@ -17,10 +17,14 @@ It then adds one note to the deal, for example:
 ```
 Deal closed as Won on 2026-11-30 10:00 UTC.
 Marked completed: 3 tasks, 1 meeting, 2 sales activities.
-Could not complete 1 item: sales_activity 402057341205 (Freshsales ignored the completed flag; check that this sales activity type has "Mark as completed" enabled).
+Could not complete 1 item: sales_activity 1234567890 (Freshsales ignored the completed flag; check that this sales activity type has "Mark as completed" enabled).
 ```
 
 ## Install
+
+**New here? See the [step-by-step how-to with pictures and a 1-minute video](docs/how-to/README.md).**
+
+![How-to walkthrough](docs/how-to/howto.gif)
 
 1. Download `deal-close-activity-closer.zip` from the repo root (or from the [latest release](https://github.com/sachin-murugan/freshsales-deal-close-activity-closer/releases/latest)).
 2. In the Freshworks developer portal, upload it as a Custom app for Freshsales.

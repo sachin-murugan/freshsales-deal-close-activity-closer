@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Auto-close deal activities: how to install and use</title>
+<style>
+  :root { --ink:#1f2933; --muted:#5f6b7a; --line:#d9dee5; --bg:#f4f6f9; --card:#fff; --accent:#2563eb; --ok:#15803d; --okbg:#e8f6ec; --warn:#b45309; --warnbg:#fff4e0; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color:var(--ink); background:var(--bg); }
+  .step { display:none; height:720px; width:1280px; padding:28px 40px 70px; }
+  .step.on { display:flex; flex-direction:column; gap:16px; }
+  .head { display:flex; align-items:baseline; gap:16px; }
+  .num { background:var(--accent); color:#fff; font-weight:700; border-radius:999px; padding:4px 14px; font-size:15px; }
+  h1 { margin:0; font-size:28px; }
+  .sub { color:var(--muted); font-size:17px; margin:0; }
+  .sample { margin-left:auto; font-size:12px; color:var(--muted); border:1px dashed var(--line); border-radius:6px; padding:3px 8px; }
+  .win { flex:1; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 6px 24px rgba(15,23,42,.08); }
+  .bar { background:#eef1f5; border-bottom:1px solid var(--line); padding:8px 14px; display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); }
+  .dot { width:11px; height:11px; border-radius:50%; background:#cfd5dd; }
+  .url { margin-left:10px; background:#fff; border:1px solid var(--line); border-radius:6px; padding:3px 10px; flex:1; max-width:640px; }
+  .body { flex:1; padding:22px 26px; display:flex; gap:24px; position:relative; }
+  .side { width:200px; border-right:1px solid var(--line); padding-right:18px; font-size:14px; color:var(--muted); display:flex; flex-direction:column; gap:10px; }
+  .side .sel { color:var(--accent); font-weight:600; }
+  .main { flex:1; display:flex; flex-direction:column; gap:14px; }
+  button { font:inherit; border-radius:8px; border:1px solid var(--line); background:#fff; padding:9px 16px; cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); font-weight:600; }
+  button.won { background:var(--ok); color:#fff; border-color:var(--ok); font-weight:600; }
+  label { font-size:14px; font-weight:600; display:block; margin-bottom:6px; }
+  input[type=text], input[type=password], select { font:inherit; width:420px; padding:9px 12px; border:1px solid var(--line); border-radius:8px; }
+  .field { margin-bottom:12px; }
+  .hint { font-size:13px; color:var(--muted); margin-top:4px; }
+  .drop { border:2px dashed #9db4e8; border-radius:12px; height:150px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:8px; color:var(--muted); background:#f7f9fe; }
+  .file { display:none; align-items:center; gap:10px; border:1px solid var(--line); border-radius:8px; padding:10px 14px; width:fit-content; }
+  .file.on { display:flex; }
+  .badge { font-size:12px; border-radius:999px; padding:2px 10px; font-weight:600; }
+  .open { background:#eef2ff; color:#3730a3; }
+  .done { background:var(--okbg); color:var(--ok); }
+  table { border-collapse:collapse; width:100%; font-size:15px; }
+  td, th { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); }
+  th { font-size:13px; color:var(--muted); font-weight:600; }
+  .row-done td { color:var(--muted); }
+  .note { border-left:4px solid var(--ok); background:var(--okbg); padding:12px 16px; border-radius:6px; font-size:15px; white-space:pre-line; display:none; }
+  .note.on { display:block; }
+  .modal-bg { position:absolute; inset:0; background:rgba(15,23,42,.35); display:none; align-items:center; justify-content:center; }
+  .modal-bg.on { display:flex; }
+  .modal { background:#fff; border-radius:12px; padding:22px 26px; width:460px; box-shadow:0 20px 50px rgba(0,0,0,.25); }
+  .toggle { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); font-size:15px; }
+  .sw { width:42px; height:24px; border-radius:999px; background:#cfd5dd; position:relative; border:none; padding:0; transition:background .2s; }
+  .sw::after { content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; transition:left .2s; }
+  .sw.on { background:var(--ok); }
+  .sw.on::after { left:21px; }
+  .shot { position:relative; flex:1; overflow:hidden; border-radius:8px; border:1px solid var(--line); }
+  .shot img { width:100%; display:block; }
+  .ring { position:absolute; border:4px solid #f59e0b; border-radius:10px; box-shadow:0 0 0 9999px rgba(15,23,42,.25); }
+  .callout { position:absolute; background:#f59e0b; color:#111; font-weight:700; padding:6px 12px; border-radius:8px; font-size:15px; }
+  .toast { position:absolute; right:24px; top:20px; background:var(--ok); color:#fff; padding:10px 16px; border-radius:8px; font-weight:600; display:none; }
+  .toast.on { display:block; }
+  .grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:18px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 18px; font-size:15px; }
+  .card h3 { margin:0 0 8px; font-size:17px; }
+  code { background:#eef1f5; padding:1px 6px; border-radius:4px; font-size:13px; }
+</style>
+</head>
+<body>
+
+<!-- 0. Title -->
+<section class="step on" id="s0">
+  <div style="margin:auto; text-align:center; max-width:900px;">
+    <div class="num" style="display:inline-block; margin-bottom:18px;">How-to</div>
+    <h1 style="font-size:44px;">Auto-close deal activities for Freshsales</h1>
+    <p class="sub" style="font-size:21px; margin-top:16px;">When a deal is marked <b>Won</b> or <b>Lost</b>, this custom app marks the deal's open tasks, meetings and sales activities as completed, at the moment the deal was closed.</p>
+    <div class="grid" style="margin-top:34px; text-align:left;">
+      <div class="card"><h3>1. Get the app</h3>Download the zip from GitHub and upload it as a custom app.</div>
+      <div class="card"><h3>2. Install &amp; set up</h3>Enter your domain and an admin API key. Allow "Mark as completed" on custom activity types.</div>
+      <div class="card"><h3>3. Close a deal</h3>Mark it Won or Lost. Everything open on it is completed, and a note explains what happened.</div>
+    </div>
+    <p class="hint" style="margin-top:26px;">Screens after step 1 are illustrations with sample data, not real accounts.</p>
+  </div>
+</section>
+
+<!-- 1. Download -->
+<section class="step" id="s1">
+  <div class="head"><span class="num">Step 1 of 6</span><h1>Download the app zip from GitHub</h1></div>
+  <p class="sub">Open the repo's <b>Releases</b> page and download <code>deal-close-activity-closer.zip</code> from the latest release's Assets.</p>
+  <div class="win">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">github.com/sachin-murugan/freshsales-deal-close-activity-closer/releases/latest</span></div>
+    <div class="body" style="padding:14px;">
+      <div class="shot" id="shot1">
+        <img src="github-release.png" alt="GitHub release page with the zip under Assets">
+        <div class="ring" id="ring1"></div>
+        <div class="callout" id="call1">Click to download</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Upload -->
+<section class="step" id="s2">
+  <div class="head"><span class="num">Step 2 of 6</span><h1>Upload it as a custom app</h1><span class="sample">Illustration · sample data</span></div>
+  <p class="sub">In the Freshworks developer portal, open <b>Custom apps</b> → <b>New custom app</b>, pick Freshsales, and upload the zip. For an update, upload it as a new version of the same app.</p>
+  <div class="win">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">developers.freshworks.com › Custom apps › New</span></div>
+    <div class="body">
+      <div class="side"><span>Overview</span><span class="sel">Custom apps</span><span>Logs</span><span>Settings</span></div>
+      <div class="main">
+        <div class="field"><label>Product</label><select id="product"><option>Freshsales</option></select></div>
+        <div class="drop" id="drop"><b>Drop the app zip here</b><span>or</span><button id="browse">Browse files</button></div>
+        <div class="file" id="file">📦 <b>deal-close-activity-closer.zip</b> <span class="hint" style="margin:0">15 KB</span> <span class="badge done">Validated</span></div>
+        <div><button class="primary" id="submit2">Upload app</button></div>
+      </div>
+      <div class="toast" id="toast2">App uploaded</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Install -->
+<section class="step" id="s3">
+  <div class="head"><span class="num">Step 3 of 6</span><h1>Install it in Freshsales</h1><span class="sample">Illustration · sample data</span></div>
+  <p class="sub">In Freshsales: <b>Admin settings → Marketplace apps → Custom apps</b> → Install. Fill in the settings:</p>
+  <div class="win">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">yourcompany.myfreshworks.com › Admin settings › Marketplace apps</span></div>
+    <div class="body">
+      <div class="main">
+        <div class="field"><label>Freshsales domain</label><input type="text" id="domain" placeholder="yourcompany.myfreshworks.com"><div class="hint">Your bundle domain, without https://</div></div>
+        <div class="field"><label>API key</label><input type="password" id="apikey" placeholder="Admin's API key"><div class="hint">Profile settings → API settings. Use an admin's key so it can close every rep's activities. It is stored securely.</div></div>
+        <div class="field"><label>Close activities when a deal is</label><select id="closeon"><option>Won or Lost</option><option>Won</option><option>Lost</option></select></div>
+        <div class="field"><label style="display:flex; gap:8px; align-items:center;"><input type="checkbox" checked> Add a summary note to the deal</label></div>
+        <div><button class="primary" id="install">Install</button></div>
+      </div>
+      <div class="toast" id="toast3">Installed</div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Activity types -->
+<section class="step" id="s4">
+  <div class="head"><span class="num">Step 4 of 6</span><h1>Let custom activity types be completed</h1><span class="sample">Illustration · sample data</span></div>
+  <p class="sub">Freshsales ignores "completed" on a custom sales activity type unless its fields allow it. For <b>each custom type</b> (e.g. "Cafe Visit"), turn on both fields:</p>
+  <div class="win">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">yourcompany.myfreshworks.com › Admin settings › Sales activities › Cafe Visit</span></div>
+    <div class="body">
+      <div class="side"><span>Task</span><span>Meeting</span><span>Phone</span><span class="sel">Cafe Visit (custom)</span><span>Webinar (custom)</span></div>
+      <div class="main">
+        <div class="toggle"><button class="sw on" aria-label="Title"></button> Title</div>
+        <div class="toggle"><button class="sw on" aria-label="Start and end date"></button> Start and end date</div>
+        <div class="toggle"><button class="sw" id="sw1" aria-label="Mark as completed"></button> <b>Mark as completed</b> <span class="hint" style="margin:0">needed, or the app reports "Could not complete"</span></div>
+        <div class="toggle"><button class="sw" id="sw2" aria-label="Completed date"></button> <b>Completed date</b> <span class="hint" style="margin:0">needed for the exact close time</span></div>
+        <div><button class="primary" id="save4">Save</button></div>
+      </div>
+      <div class="toast" id="toast4">Saved</div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Close a deal -->
+<section class="step" id="s5">
+  <div class="head"><span class="num">Step 5 of 6</span><h1>Mark a deal Won (or Lost)</h1><span class="sample">Illustration · sample data</span></div>
+  <p class="sub">Use the deal's Won / Lost buttons as usual. Picking a different closed date in the popup is fine: the app uses that date.</p>
+  <div class="win">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">yourcompany.myfreshworks.com › Deals › Acme Corp – Annual renewal</span></div>
+    <div class="body">
+      <div class="main">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <h2 style="margin:0; font-size:22px;">Acme Corp – Annual renewal</h2>
+          <span class="badge open" id="stage">Negotiation</span>
+          <span style="margin-left:auto; display:flex; gap:10px;"><button class="won" id="wonbtn">Won</button><button>Lost</button></span>
+        </div>
+        <table id="acts">
+          <tr><th>Activity</th><th>Type</th><th>Due / time</th><th>Status</th></tr>
+          <tr><td>Send signed contract</td><td>Task</td><td>Fri 10:00</td><td><span class="badge open">Open</span></td></tr>
+          <tr><td>Kick-off call with Acme</td><td>Meeting</td><td>Thu 15:30</td><td><span class="badge open">Open</span></td></tr>
+          <tr><td>Coffee with procurement</td><td>Cafe Visit (custom)</td><td>Wed 09:00</td><td><span class="badge open">Open</span></td></tr>
+          <tr><td>Product webinar</td><td>Webinar (custom)</td><td>Tue 11:00</td><td><span class="badge open">Open</span></td></tr>
+        </table>
+      </div>
+      <div class="modal-bg" id="modal">
+        <div class="modal">
+          <h3 style="margin-top:0;">Mark deal as Won</h3>
+          <div class="field"><label>Closed date (optional)</label><input type="text" id="closed" placeholder="Leave empty = now" style="width:100%"></div>
+          <div style="display:flex; gap:10px; justify-content:flex-end;"><button>Cancel</button><button class="won" id="confirm">Mark as Won</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Result -->
+<section class="step" id="s6">
+  <div class="head"><span class="num">Step 6 of 6</span><h1>Everything open is marked completed</h1><span class="sample">Illustration · sample data</span></div>
+  <p class="sub">Within a few seconds, every open task, meeting and sales activity on the deal is completed at the close time, and a note is added.</p>
+  <div class="win">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">yourcompany.myfreshworks.com › Deals › Acme Corp – Annual renewal</span></div>
+    <div class="body">
+      <div class="main">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <h2 style="margin:0; font-size:22px;">Acme Corp – Annual renewal</h2>
+          <span class="badge done">Won</span>
+        </div>
+        <table id="acts6">
+          <tr><th>Activity</th><th>Type</th><th>Completed</th><th>Status</th></tr>
+          <tr><td>Send signed contract</td><td>Task</td><td>—</td><td><span class="badge open">Open</span></td></tr>
+          <tr><td>Kick-off call with Acme</td><td>Meeting</td><td>—</td><td><span class="badge open">Open</span></td></tr>
+          <tr><td>Coffee with procurement</td><td>Cafe Visit (custom)</td><td>—</td><td><span class="badge open">Open</span></td></tr>
+          <tr><td>Product webinar</td><td>Webinar (custom)</td><td>—</td><td><span class="badge open">Open</span></td></tr>
+        </table>
+        <div class="note" id="note6"><b>Note added by the app</b>
+Deal closed as Won on 2026-12-02 09:53 UTC.
+Marked completed: 1 task, 1 meeting, 2 sales activities.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Troubleshooting -->
+<section class="step" id="s7">
+  <div class="head"><span class="num">If something stays open</span><h1>Read the note, then check these</h1></div>
+  <div class="grid" style="margin-top:8px;">
+    <div class="card"><h3>"Could not complete … Mark as completed"</h3>That custom activity type doesn't allow completion. Turn on <b>Mark as completed</b> for it (step 4).</div>
+    <div class="card"><h3>Completed time is a few seconds late</h3>The type has no <b>Completed date</b> field turned on, so Freshsales stamps the time the app ran (step 4).</div>
+    <div class="card"><h3>"HTTP 403" in the note</h3>The API key can't edit that record. Reinstall with an <b>admin's</b> API key (step 3).</div>
+    <div class="card"><h3>Nothing happened at all</h3>Check the installed version is the latest zip (step 2). The app's <b>Logs</b> in the developer portal show one line per deal change, with why it skipped.</div>
+    <div class="card"><h3>Phone, email, chat, SMS</h3>These are logged conversations, not open activities, so there is nothing to complete. Tasks and meetings are handled.</div>
+    <div class="card"><h3>Reopened a deal?</h3>Nothing changes. Closing it again only completes what is open at that point.</div>
+  </div>
+  <p class="hint" style="font-size:15px; margin-top:10px;">Full details: README.md in the GitHub repo.</p>
+</section>
+
+<script>
+  function show(n) { document.querySelectorAll('.step').forEach((s, i) => s.classList.toggle('on', i === n)); if (n === 1) placeRing(); }
+  // Step 1: ring around the zip link in the screenshot (coordinates measured in the 1280-wide capture).
+  function placeRing() {
+    const img = document.querySelector('#shot1 img'); const k = img.clientWidth / 1280;
+    const r = document.getElementById('ring1'), c = document.getElementById('call1');
+    const shift = 170; // scroll the capture up so the Assets list sits mid-frame
+    img.style.marginTop = -(shift * k) + 'px';
+    Object.assign(r.style, { left: (80 * k) + 'px', top: ((462 - shift) * k) + 'px', width: (225 * k) + 'px', height: (34 * k) + 'px' });
+    Object.assign(c.style, { left: (320 * k) + 'px', top: ((462 - shift) * k) + 'px' });
+  }
+  document.getElementById('browse').onclick = () => { document.getElementById('drop').style.display = 'none'; document.getElementById('file').classList.add('on'); };
+  document.getElementById('submit2').onclick = () => document.getElementById('toast2').classList.add('on');
+  document.getElementById('install').onclick = () => document.getElementById('toast3').classList.add('on');
+  ['sw1', 'sw2'].forEach(id => document.getElementById(id).onclick = e => e.currentTarget.classList.toggle('on'));
+  document.getElementById('save4').onclick = () => document.getElementById('toast4').classList.add('on');
+  document.getElementById('wonbtn').onclick = () => document.getElementById('modal').classList.add('on');
+  document.getElementById('confirm').onclick = () => { document.getElementById('modal').classList.remove('on'); const s = document.getElementById('stage'); s.textContent = 'Won'; s.className = 'badge done'; };
+  // Step 6: flip rows to completed one by one, then show the note.
+  window.completeAll = async () => {
+    const rows = [...document.querySelectorAll('#acts6 tr')].slice(1);
+    for (const r of rows) {
+      await new Promise(res => setTimeout(res, 700));
+      r.classList.add('row-done'); r.cells[2].textContent = '09:53 (close time)';
+      r.cells[3].innerHTML = '<span class="badge done">Completed</span>';
+    }
+    await new Promise(res => setTimeout(res, 600));
+    document.getElementById('note6').classList.add('on');
+  };
+</script>
+</body>
+</html>
