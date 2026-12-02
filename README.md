@@ -22,7 +22,7 @@ Could not complete 1 item: sales_activity 402057341205 (Freshsales ignored the c
 
 ## Install
 
-1. Download `deal-close-activity-closer.zip` from the repo root (or from the [v1.0.0 release](https://github.com/sachin-murugan/freshsales-deal-close-activity-closer/releases/tag/v1.0.0)).
+1. Download `deal-close-activity-closer.zip` from the repo root (or from the [latest release](https://github.com/sachin-murugan/freshsales-deal-close-activity-closer/releases/latest)).
 2. In the Freshworks developer portal, upload it as a Custom app for Freshsales.
 3. Install it in your Freshsales account. Enter your bundle domain and an admin's API key, then pick the settings below.
 
