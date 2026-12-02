@@ -28,10 +28,19 @@ function outcomeOf(forecastType) {
   return null;
 }
 
-/** True when this update moved the deal to a different stage. */
+// Changes that can mean "this deal was just closed". The UI's Won/Lost popup may not report the
+// stage under deal_stage_id alone, so any stage, pipeline or close-date change counts.
+const TRIGGER_KEY = /stage|pipeline|closed_date|won|lost/i;
+
+function changedKeys(payload) {
+  const changes = payload.data && payload.data.changes && payload.data.changes.model_changes;
+  return changes && typeof changes === 'object' ? Object.keys(changes) : null;
+}
+
+/** True when this update may have closed the deal. Events without change details are checked too. */
 function stageChanged(payload) {
-  const changes = (payload.data && payload.data.changes && payload.data.changes.model_changes) || {};
-  return Object.prototype.hasOwnProperty.call(changes, 'deal_stage_id');
+  const keys = changedKeys(payload);
+  return !keys || keys.some(k => TRIGGER_KEY.test(k));
 }
 
 /** 'won' | 'lost' | null, from the stage in the event payload. */
@@ -153,23 +162,20 @@ function summaryNote(outcome, closeTime, results) {
   return lines.join('\n');
 }
 
-function hasPayloadStage(payload) {
-  return Boolean(payload.data.associations && payload.data.associations.deal_stage);
-}
-
 function dealIdOf(payload) {
   return payload.data && payload.data.deal && payload.data.deal.id;
 }
 
-/** Reads the deal and returns { body, outcome }, or { skipped } when the deal is not a selected closed outcome. */
+/**
+ * Reads the deal and returns { body, outcome }, or { skipped } when it is not a selected closed
+ * outcome. The deal's current stage decides; the payload's stage is only used if the read has none.
+ */
 async function closedDeal(payload, api, dealId) {
-  const closeOn = (payload.iparams || {}).close_on;
-  let outcome = outcomeFromPayload(payload);
-  const known = outcome !== null || hasPayloadStage(payload);
-  if (known && !wantsOutcome(closeOn, outcome)) return { skipped: 'stage is not a selected closed outcome' };
   const body = await api('getDeal', { context: { deal_id: dealId } });
-  if (!known) outcome = outcomeFromDealResponse(body);
-  if (!wantsOutcome(closeOn, outcome)) return { skipped: 'stage is not a selected closed outcome' };
+  const outcome = outcomeFromDealResponse(body) || outcomeFromPayload(payload);
+  if (!wantsOutcome((payload.iparams || {}).close_on, outcome)) {
+    return { skipped: 'stage is not a selected closed outcome', stage: outcome || 'open' };
+  }
   return { body, outcome };
 }
 
@@ -194,9 +200,11 @@ function wantsNote(iparams) {
  */
 async function handleDealUpdate(payload, api) {
   const dealId = dealIdOf(payload);
-  if (!dealId || !stageChanged(payload)) return { skipped: 'no stage change' };
+  // changed: which fields the event reported, so skipped runs can be diagnosed from the app logs.
+  const changed = changedKeys(payload);
+  if (!dealId || !stageChanged(payload)) return { skipped: 'no stage change', dealId, changed };
   const found = await closedDeal(payload, api, dealId);
-  if (found.skipped) return found;
+  if (found.skipped) return Object.assign(found, { dealId, changed });
 
   const { body, outcome } = found;
   const closeTime = closeTimeOf(body.deal, payload);

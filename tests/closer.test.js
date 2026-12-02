@@ -113,28 +113,52 @@ describe('handleDealUpdate', () => {
     expect(out.results.every(r => r.ok)).toBe(true);
   });
 
-  it('ignores updates that do not change the stage', async () => {
+  it('ignores updates that do not touch the stage, pipeline or close date', async () => {
     const { api, calls } = fakeApi(dealBody());
     const p = payload();
     p.data.changes.model_changes = { amount: [1, 2] };
-    expect(await closer.handleDealUpdate(p, api)).toEqual({ skipped: 'no stage change' });
+    expect(await closer.handleDealUpdate(p, api)).toEqual({ skipped: 'no stage change', dealId: 42, changed: ['amount'] });
     expect(calls).toHaveLength(0);
   });
 
-  it('ignores moves to open stages without calling the API', async () => {
+  it('runs on any close-related change and on events without change details', async () => {
+    const shapes = [{ closed_date: [null, '2026-11-30'] }, { deal_stage: [8, 9] }, { won_reason: [null, 'x'] }, { deal_pipeline_id: [1, 2] }, undefined];
+    for (const changes of shapes) {
+      const { api, calls } = fakeApi(dealBody());
+      const p = payload();
+      if (changes) p.data.changes.model_changes = changes; else delete p.data.changes;
+      expect((await closer.handleDealUpdate(p, api)).outcome).toBe('won');
+      expect(byName(calls, 'updateTask')).toHaveLength(1);
+    }
+  });
+
+  it('trusts the deal over a stale stage in the event payload', async () => {
+    // The UI's Won popup can send the previous (open) stage; the deal read shows it is Won.
     const { api, calls } = fakeApi(dealBody());
     const p = payload();
     p.data.associations.deal_stage.forecast_type = 'Open';
-    expect((await closer.handleDealUpdate(p, api)).skipped).toBeTruthy();
-    expect(calls).toHaveLength(0);
+    expect((await closer.handleDealUpdate(p, api)).outcome).toBe('won');
+    expect(byName(calls, 'updateTask')).toHaveLength(1);
+  });
+
+  it('does nothing when the deal is in an open stage', async () => {
+    const body = dealBody();
+    body.deal_stages[0].forecast_type = 'Open';
+    const { api, calls } = fakeApi(body);
+    const p = payload();
+    p.data.associations.deal_stage.forecast_type = 'Open';
+    expect(await closer.handleDealUpdate(p, api)).toEqual({ skipped: 'stage is not a selected closed outcome', stage: 'open', dealId: 42, changed: ['deal_stage_id'] });
+    expect(calls.map(c => c.name)).toEqual(['getDeal']);
   });
 
   it('respects the Won-only setting', async () => {
-    const { api, calls } = fakeApi(dealBody());
-    const p = payload({ iparams: { close_on: 'Won' } });
-    p.data.associations.deal_stage.forecast_type = 'Lost';
-    expect((await closer.handleDealUpdate(p, api)).skipped).toBeTruthy();
-    expect(calls).toHaveLength(0);
+    const body = dealBody();
+    body.deal_stages[0].forecast_type = 'Closed Lost';
+    const { api, calls } = fakeApi(body);
+    const out = await closer.handleDealUpdate(payload({ iparams: { close_on: 'Won' } }), api);
+    expect(out.skipped).toBeTruthy();
+    expect(out.stage).toBe('lost');
+    expect(calls.map(c => c.name)).toEqual(['getDeal']);
   });
 
   it('reads the stage from the deal when the payload has none', async () => {
@@ -146,10 +170,13 @@ describe('handleDealUpdate', () => {
     const out = await closer.handleDealUpdate(p, api);
     expect(out.outcome).toBe('lost');
     expect(out.note).toBeUndefined();
+  });
 
-    const p2 = payload({ iparams: { close_on: 'Won' } });
-    delete p2.data.associations;
-    expect((await closer.handleDealUpdate(p2, fakeApi(body).api)).skipped).toBeTruthy();
+  it('falls back to the payload stage when the deal read has no stage list', async () => {
+    const body = dealBody();
+    delete body.deal_stages;
+    const out = await closer.handleDealUpdate(payload(), fakeApi(body).api);
+    expect(out.outcome).toBe('won');
   });
 
   it('retries without the completed date when the field is rejected', async () => {

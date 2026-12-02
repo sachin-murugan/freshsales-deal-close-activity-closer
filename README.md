@@ -30,7 +30,9 @@ The zip passes `fdk validate` (FDK 10.1.10, Node 24) with 0 platform and 0 lint 
 
 ## When it runs
 
-`onDealUpdate`, only when the update changed `deal_stage_id` and the new stage's forecast type is Won or Lost (as chosen in the settings). Moving a deal back to an open stage does nothing; closing it again only touches what is open at that point.
+`onDealUpdate`, when the update changed the deal's stage, pipeline or close date (any changed field whose name contains `stage`, `pipeline`, `closed_date`, `won` or `lost`), or when the event carries no change details. The app then reads the deal and acts only if its **current** stage's forecast type is Won or Lost (as chosen in the settings); the stage in the event payload is used only if the read has none. Moving a deal back to an open stage does nothing; closing it again, or changing the close date of a closed deal, only touches what is open at that point.
+
+Every run logs one line, `deal-close-activity-closer {...}`, in the app's serverless logs: what was completed or, for a skipped event, `skipped`, the changed fields (`changed`) and the stage it saw.
 
 **Close time.** The deal's `stage_updated_time`: the moment it was marked Won or Lost. When you mark a deal Won without picking a date in the popup, Freshsales sets `closed_date` (a date only) to that day, so the close time is exactly when you marked it. If you pick a different date in the popup, the app uses that date at the time of day the deal was marked (UTC). A `closed_date` within ±14 hours of the stage change counts as the same day, so time zones never shift the close time by a day.
 
