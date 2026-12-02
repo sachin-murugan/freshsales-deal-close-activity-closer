@@ -8,6 +8,12 @@ A one-minute walkthrough: get the app from GitHub, install it in Freshsales, and
 
 Screens after step 1 are illustrations with sample data (a made-up "Acme Corp" deal and `yourcompany.myfreshworks.com`). No real account, domain or API key is shown.
 
+## Live install video
+
+[![Live install walkthrough: upload the zip and install the app in Freshsales](live-install-walkthrough-poster.jpg)](live-install-walkthrough.mp4)
+
+**[Watch the live install walkthrough (MP4, 78 s)](live-install-walkthrough.mp4)**: recorded on a real Freshsales account, from uploading the zip in the Developer Portal to the Install button. Account names, domain and API key are masked.
+
 ---
 
 ## Step 1: Download the app zip from GitHub

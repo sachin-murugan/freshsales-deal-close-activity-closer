@@ -22,7 +22,7 @@ Could not complete 1 item: sales_activity 1234567890 (Freshsales ignored the com
 
 ## Install
 
-**New here? See the [step-by-step how-to with pictures and a 1-minute video](docs/how-to/README.md).**
+**New here? Watch the [live install walkthrough video](docs/how-to/live-install-walkthrough.mp4) (78 s, real screens) or see the [step-by-step how-to with pictures](docs/how-to/README.md).**
 
 ![How-to walkthrough](docs/how-to/howto.gif)
 
